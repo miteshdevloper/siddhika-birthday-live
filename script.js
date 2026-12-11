@@ -250,7 +250,6 @@ function extinguish(candle) {
     cakeStatus.textContent = "Wish granted. Happiest birthday, Siddhika! ♡";
     blowButton.firstChild.textContent = "Light them again ";
     celebrate();
-    playFinaleFanfare();
     setTimeout(() => { if (!finaleDialog.open && completed) finaleDialog.showModal(); }, reducedMotion.matches ? 0 : 650);
   } else {
     cakeStatus.textContent = `${remaining} ${remaining === 1 ? "little wish" : "little wishes"} waiting for you.`;
@@ -302,44 +301,87 @@ $("#shareButton").addEventListener("click", async () => {
 
 const soundButton = $("#soundButton");
 const momentVideo = $("#momentVideo");
-let audioContext;
-let musicTimer;
+const memoryVideo = $("#memoryVideo");
+const memoryVideos = [momentVideo, memoryVideo];
+const videoIsPlaying = () => memoryVideos.some(video => !video.paused);
+
+const gallery = $("#photoGallery");
+const galleryDialog = $("#galleryDialog");
+const galleryImage = $("#galleryFullImage");
+// The pictures illustrate the chapters, not the actual age when each was taken.
+const ageCards = [
+  { photo: 13, title: "The little spark.", message: "One year in, and the world already had a new favourite person.", tag: "100% CUTE" },
+  { photo: 12, title: "Tiny but mighty.", message: "Two candles for someone who was always going to shine bright.", tag: "200% CHARM" },
+  { photo: 11, title: "Here comes the fun.", message: "Three years of making ordinary days feel a little less ordinary.", tag: "300% SUNSHINE" },
+  { photo: 9, title: "The plot thickens.", message: "The best stories have a main character. Ours has you.", tag: "400% MAGIC" },
+  { photo: 10, title: "High-five, superstar.", message: "Five feels like the perfect excuse to celebrate that smile.", tag: "500% COZY" },
+  { photo: 16, title: "The laugh factor.", message: "You have a gift for turning a little moment into a favourite memory.", tag: "90% FUNNY" },
+  { photo: 7, title: "Lucky number seven.", message: "The luckiest part is getting to know you.", tag: "700% LOVED" },
+  { photo: 14, title: "A whole vibe.", message: "You have always had your own kind of cool.", tag: "800% ICONIC" },
+  { photo: 18, title: "Better together.", message: "Every photo with you in it has a little extra life.", tag: "900% HEART" },
+  { photo: 17, title: "Double digits.", message: "Ten little chapters down, so many beautiful ones to go.", tag: "1000% JOY" },
+  { photo: 5, title: "Quiet magic.", message: "Even in the smallest moments, you're completely yourself.", tag: "100% YOU" },
+  { photo: 3, title: "The big ideas era.", message: "Your bright mind makes every conversation more interesting.", tag: "1200% SMART" },
+  { photo: 21, title: "Lucky thirteen.", message: "A whole new chapter and still the same incredible person.", tag: "1300% SPARKLE" },
+  { photo: 2, title: "Fourteen & blooming.", message: "Here's to being you, more and more, every single year.", tag: "∞ LOVED" }
+];
+const photoCount = ageCards.length;
+let activePhoto = 0;
+const photoPath = index => `assets/photos/photo-${String(ageCards[index].photo).padStart(2, "0")}.jpeg`;
+function showPhoto(index) {
+  activePhoto = (index + photoCount) % photoCount;
+  galleryImage.src = photoPath(activePhoto);
+  galleryImage.alt = `Photo in age ${activePhoto + 1} birthday card`;
+  $("#galleryAgeLabel").textContent = `AGE ${String(activePhoto + 1).padStart(2, "0")} / ${ageCards[activePhoto].tag}`;
+  $("#galleryAgeTitle").textContent = ageCards[activePhoto].title;
+  $("#galleryAgeMessage").textContent = ageCards[activePhoto].message;
+  $("#galleryCount").textContent = `AGE ${String(activePhoto + 1).padStart(2, "0")} / 14`;
+}
+for (let index = 0; index < photoCount; index++) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "age-card";
+  button.setAttribute("aria-label", `Open age ${index + 1} birthday card: ${ageCards[index].title}`);
+  const photo = document.createElement("img");
+  photo.src = photoPath(index);
+  photo.alt = "";
+  photo.loading = "lazy";
+  photo.decoding = "async";
+  const number = document.createElement("strong");
+  number.className = "age-card-number";
+  number.textContent = String(index + 1).padStart(2, "0");
+  const tag = document.createElement("span");
+  tag.className = "age-card-tag";
+  tag.textContent = ageCards[index].tag;
+  const caption = document.createElement("span");
+  caption.className = "age-card-caption";
+  caption.textContent = ageCards[index].title;
+  button.append(photo, number, tag, caption);
+  button.addEventListener("click", () => {
+    showPhoto(index);
+    galleryDialog.showModal();
+    if (!reducedMotion.matches && window.gsap) {
+      gsap.fromTo(".gallery-dialog-inner",
+        { y: 22, scale: .95, opacity: 0 },
+        { y: 0, scale: 1, opacity: 1, duration: .42, ease: "back.out(1.4)", clearProps: "all" });
+    }
+  });
+  gallery.append(button);
+}
+$("#closeGallery").addEventListener("click", () => galleryDialog.close());
+$("#galleryPrevious").addEventListener("click", () => showPhoto(activePhoto - 1));
+$("#galleryNext").addEventListener("click", () => showPhoto(activePhoto + 1));
+galleryDialog.addEventListener("keydown", event => {
+  if (event.key === "ArrowLeft") { event.preventDefault(); showPhoto(activePhoto - 1); }
+  if (event.key === "ArrowRight") { event.preventDefault(); showPhoto(activePhoto + 1); }
+});
+galleryDialog.addEventListener("close", () => { galleryImage.removeAttribute("src"); });
+const birthdayMusic = $("#birthdayMusic");
+const musicGate = $("#musicGate");
+birthdayMusic.volume = 0.45;
 let musicWanted = false;
 let musicPending = false;
 let musicManuallyMuted = false;
-let noteIndex = 0;
-const melody = [392,392,440,392,523.25,493.88,null,392,392,440,392,587.33,523.25,null,392,392,784,659.25,523.25,493.88,440,null,698.46,698.46,659.25,523.25,587.33,523.25,null,null,null,null];
-const chords = [[261.63,329.63,392],[196,246.94,392],[174.61,220,349.23],[261.63,329.63,392]];
-function playTone(frequency, start, duration, peak, type = "sine", attack = .04) {
-  if (!audioContext || audioContext.state !== "running") return;
-  const oscillator = audioContext.createOscillator();
-  const volume = audioContext.createGain();
-  oscillator.type = type;
-  oscillator.frequency.setValueAtTime(frequency, start);
-  volume.gain.setValueAtTime(0.0001, start);
-  volume.gain.exponentialRampToValueAtTime(peak, start + attack);
-  volume.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-  oscillator.connect(volume).connect(audioContext.destination);
-  oscillator.start(start);
-  oscillator.stop(start + duration + .03);
-}
-function playScoreStep() {
-  if (!audioContext || audioContext.state !== "running") return;
-  const now = audioContext.currentTime + .02;
-  const phase = noteIndex % melody.length;
-  const chord = chords[Math.floor(phase / 8)];
-  if (phase % 8 === 0) {
-    chord.forEach((frequency) => playTone(frequency, now, 3.28, .009, "sine", .35));
-    playTone(chord[0] / 2, now, 2.5, .018, "triangle", .12);
-    playTone(chord[2] * 2, now, .92, .017, "sine", .03);
-  }
-  if (melody[phase]) {
-    playTone(melody[phase], now, .37, .051, "sine");
-    playTone(melody[phase] * 2, now, .24, .009, "triangle");
-  }
-  if (phase % 2 === 1) playTone(chord[(phase / 2 | 0) % 3] * 2, now, .21, .012, "sine");
-  noteIndex++;
-}
 function setSoundButton(state) {
   soundButton.setAttribute("aria-pressed", String(state === "on"));
   soundButton.setAttribute("aria-label", state === "on" ? "Turn birthday music off" : "Turn birthday music on");
@@ -348,36 +390,56 @@ function setSoundButton(state) {
     : `<svg aria-hidden="true"><use href="#icon-mute" /></svg><span>${state === "paused" ? "Music paused" : "Music off"}</span>`;
 }
 function pauseScore() {
-  clearInterval(musicTimer);
-  musicTimer = null;
-  if (audioContext?.state === "running") audioContext.suspend().catch(() => {});
+  birthdayMusic.pause();
 }
 async function startMusic() {
-  if (musicPending || musicTimer) return;
+  if (musicPending) return;
   musicPending = true;
   try {
-    audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
-    await audioContext.resume();
-    musicWanted = true;
-    if (!momentVideo.paused || document.hidden) {
+    if (videoIsPlaying() || document.hidden) {
+      musicWanted = true;
       setSoundButton("paused");
     } else {
-      playScoreStep();
-      musicTimer = setInterval(playScoreStep, 430);
+      await birthdayMusic.play();
+      musicWanted = true;
       setSoundButton("on");
     }
   } catch {
-    showToast("Music isn't supported here, but the party is still on!");
+    if (!musicGate.hidden) $("#introSoundNote").textContent = "Tap Start with music to begin the birthday.";
   } finally {
     musicPending = false;
   }
 }
-function playFinaleFanfare() {
-  if (!musicWanted || !audioContext || audioContext.state !== "running") return;
-  const now = audioContext.currentTime + .08;
-  [523.25,659.25,783.99,1046.5].forEach((note, i) => playTone(note, now + i * .17, 1.5, .037, "triangle", .08));
-  [261.63,329.63,392].forEach(note => playTone(note, now + .67, 2.7, .015, "sine", .25));
+let opening = false;
+function revealBirthday() {
+  const finish = () => {
+    musicGate.hidden = true;
+    opening = false;
+    $(".hero .button").focus({ preventScroll: true });
+  };
+  if (reducedMotion.matches || !window.gsap) { finish(); return; }
+  gsap.timeline({ onComplete: finish })
+    .to(".intro-marquee", { autoAlpha: 0, duration: 0.25 }, 0)
+    .to(".intro-eyebrow, .intro-subtitle, .intro-start, .intro-sound-note", { autoAlpha: 0, y: 18, duration: 0.3, stagger: 0.035 }, 0)
+    .to(".intro-title", { scale: 0.22, duration: 0.75, ease: "power3.inOut" }, 0.12)
+    .to(".intro-title", { autoAlpha: 0, duration: 0.3 }, 0.76)
+    .to(".intro-panel-left", { xPercent: -101, duration: 1, ease: "power4.inOut" }, 0.73)
+    .to(".intro-panel-right", { xPercent: 101, duration: 1, ease: "power4.inOut" }, 0.73);
 }
+$("#beginBirthday").addEventListener("click", async () => {
+  if (opening) return;
+  opening = true;
+  try {
+    await birthdayMusic.play();
+    musicWanted = true;
+    musicManuallyMuted = false;
+    setSoundButton("on");
+    revealBirthday();
+  } catch {
+    opening = false;
+    $("#introSoundNote").textContent = "Couldn't start the song. Tap again to try.";
+  }
+});
 soundButton.addEventListener("click", () => {
   if (musicWanted) {
     musicManuallyMuted = true;
@@ -390,22 +452,27 @@ soundButton.addEventListener("click", () => {
   }
 });
 document.addEventListener("click", event => {
-  if (!musicWanted && !musicManuallyMuted && !event.target.closest("#soundButton, #momentVideo")) startMusic();
+  if (!musicWanted && !musicManuallyMuted && !event.target.closest("#soundButton, #musicGate, video")) startMusic();
 }, true);
-momentVideo.addEventListener("play", () => {
-  if (musicWanted) {
-    pauseScore();
-    setSoundButton("paused");
-  }
-});
-momentVideo.addEventListener("pause", () => {
-  if (musicWanted && !document.hidden) startMusic();
+memoryVideos.forEach(video => {
+  video.addEventListener("play", () => {
+    memoryVideos.filter(other => other !== video).forEach(other => other.pause());
+    if (musicWanted) {
+      pauseScore();
+      setSoundButton("paused");
+    }
+  });
+  video.addEventListener("pause", () => {
+    if (musicWanted && !document.hidden && !videoIsPlaying()) startMusic();
+  });
 });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && musicWanted) {
     pauseScore();
     setSoundButton("paused");
-  } else if (!document.hidden && musicWanted && momentVideo.paused) {
+  } else if (!document.hidden && musicWanted && !videoIsPlaying()) {
     startMusic();
   }
 });
+// Try immediately; if the browser blocks audible autoplay, a single start tap unlocks it.
+startMusic();

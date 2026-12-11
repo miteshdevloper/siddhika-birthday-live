@@ -1,0 +1,18 @@
+.music-gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;padding:0;color:#fff5e9;background:#36233d;backdrop-filter:none}
+.music-gate[hidden]{display:none}
+.intro-panel{position:absolute;top:0;bottom:0;width:50.1%;background:#36233d}
+.intro-panel-left{left:0;border-right:1px solid rgba(255,248,238,.16)}.intro-panel-right{right:0}
+.intro-content{position:relative;z-index:2;width:100vw;max-width:100vw;min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;padding:25px 0}
+.intro-eyebrow{padding:0 20px;color:#f9d886;font-size:clamp(9px,1vw,12px);font-weight:800;letter-spacing:.2em}
+.intro-marquee{width:100%;min-width:0;overflow:hidden;margin:clamp(22px,5vh,65px) 0 -10px;border-top:1px solid rgba(255,240,235,.24);border-bottom:1px solid rgba(255,240,235,.24);color:#f9d886;opacity:.8}
+.intro-marquee-track{display:flex;width:max-content;animation:introSlide 16s linear infinite}
+.intro-marquee span{flex:0 0 auto;white-space:nowrap;font-family:var(--serif);font-size:clamp(90px,16vw,250px);font-weight:700;line-height:1.18;letter-spacing:-.075em}
+@keyframes introSlide{to{transform:translateX(-50%)}}
+.intro-title{position:relative;z-index:2;margin:-.31em 0 0;padding:0 16px;font-family:var(--serif);font-weight:700;font-size:clamp(52px,10.3vw,159px);line-height:1.05;letter-spacing:-.085em;text-shadow:0 9px 0 #a25b88,0 20px 35px rgba(0,0,0,.25);white-space:nowrap;transform-origin:center center}
+.intro-title span{color:#f9d886}
+.music-gate .intro-subtitle{margin:clamp(22px,4vh,42px) 16px 22px;font-family:var(--serif);font-style:italic;font-size:clamp(18px,2.5vw,28px);color:#ffe0eb}
+.intro-start{display:inline-flex;align-items:center;justify-content:center;gap:15px;min-height:58px;min-width:230px;background:#f9d886;color:#31252b;border:2px solid #fff6e9;border-radius:60px;padding:12px 25px;box-shadow:5px 6px 0 #c67ca9;font-weight:800;font-size:14px;transition:translate .2s ease,box-shadow .2s ease}
+.intro-start:hover{translate:0 -4px;box-shadow:5px 10px 0 #c67ca9}
+.music-gate .intro-sound-note{min-height:20px;margin:17px 10px 0;font-size:11px;color:#ffe0eb;letter-spacing:.04em}
+@media(max-width:650px){.intro-marquee{margin:40px 0 -2px}.intro-title{font-size:clamp(48px,13.6vw,85px);text-shadow:0 6px 0 #a25b88,0 15px 23px rgba(0,0,0,.25)}.intro-eyebrow{max-width:260px;line-height:1.6}.music-gate .intro-subtitle{margin-top:35px;font-size:18px}}
+@media(prefers-reduced-motion:reduce){.intro-marquee-track{animation:none}.intro-start{transition:none}.intro-start:hover{translate:none}}

@@ -1,0 +1,26 @@
+/* Bonus camera-roll reel. */
+.memory-feature{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(26px,5vw,75px);max-width:1120px;margin:105px auto 0;padding:clamp(28px,5vw,65px);position:relative;isolation:isolate;background:#3f2845;color:#fff8ee;border-radius:30px;box-shadow:13px 15px 0 #cf89ae;overflow:hidden}
+.memory-feature:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(circle at 15% 5%,rgba(253,171,196,.28),transparent 48%),radial-gradient(circle at 85% 90%,rgba(235,211,139,.13),transparent 50%);pointer-events:none}
+.memory-feature:after{content:"";position:absolute;z-index:-1;width:280px;height:280px;border:1px solid rgba(255,248,238,.22);border-radius:50%;left:-135px;bottom:-165px;box-shadow:0 0 0 32px rgba(255,248,238,.035),0 0 0 65px rgba(255,248,238,.035);pointer-events:none}
+.memory-feature-label,.memory-feature-footnote,.memory-feature-top{font-size:10px;font-weight:800;letter-spacing:.17em}
+.memory-feature-label{color:#f9d886}.memory-feature-spark{display:block;color:#f9d886;font-size:62px;line-height:1;margin:25px 0 12px;transform-origin:center;animation:reelSpark 12s linear infinite}
+.memory-feature h3{font-family:var(--serif);font-size:clamp(48px,5.5vw,78px);line-height:1.02;letter-spacing:-.075em;margin:0 0 25px}
+.memory-feature h3 em{color:#ffc5dd;font-weight:500}
+.memory-feature-copy p{font-size:16px;line-height:1.7;max-width:320px;color:#f9e8e9;margin:0 0 32px}
+.memory-feature-footnote{color:#f9d886}
+.memory-feature-media{min-width:0;padding:12px;background:#fff3e7;color:#31252b;border:2px solid #31252b;border-radius:19px;box-shadow:7px 9px 0 #dc93b5;transform:rotate(3deg);transition:transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .6s ease}
+.memory-feature-media:hover,.memory-feature-media:focus-within{transform:rotate(0) translateY(-7px);box-shadow:10px 17px 0 #dc93b5}
+.memory-feature-top{display:flex;justify-content:space-between;gap:10px;margin:2px 7px 12px}
+.memory-feature video{display:block;width:100%;max-height:470px;aspect-ratio:16/9;object-fit:contain;background:#1d1521;border-radius:10px}
+.memory-feature.is-visible .memory-feature-copy>*{animation:reelEntrance .8s cubic-bezier(.16,1,.3,1) both}
+.memory-feature.is-visible .memory-feature-copy>*:nth-child(2){animation-delay:.1s}
+.memory-feature.is-visible .memory-feature-copy>*:nth-child(3){animation-delay:.16s}
+.memory-feature.is-visible .memory-feature-copy>*:nth-child(4){animation-delay:.24s}
+.memory-feature.is-visible .memory-feature-copy>*:nth-child(5){animation-delay:.32s}
+.memory-feature.is-visible .memory-feature-media{animation:reelCardEntrance .9s cubic-bezier(.16,1,.3,1) both}
+@keyframes reelEntrance{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+@keyframes reelCardEntrance{from{opacity:0;transform:translateX(45px) rotate(9deg)}to{opacity:1;transform:translateX(0) rotate(3deg)}}
+@keyframes reelSpark{to{rotate:360deg}}
+@media(max-width:760px){.memory-feature{grid-template-columns:1fr;gap:28px;margin-top:72px}.memory-feature-spark{margin:12px 0 5px;font-size:42px}.memory-feature h3{margin-bottom:16px}.memory-feature-copy p{margin-bottom:20px}.memory-feature-media{transform:rotate(1deg)}.memory-feature.is-visible .memory-feature-media{animation:none}}
+@media(max-width:480px){.memory-feature{padding:24px 18px 29px;margin-right:6px;box-shadow:6px 7px 0 #cf89ae;border-radius:20px}.memory-feature h3{font-size:clamp(43px,11vw,58px)}.memory-feature-copy p{font-size:14px}.memory-feature-label,.memory-feature-footnote,.memory-feature-top{font-size:8px}.memory-feature-media{padding:7px;box-shadow:4px 5px 0 #dc93b5}.memory-feature-top{margin:3px 3px 9px}}
+@media(prefers-reduced-motion:reduce){.memory-feature,.memory-feature-media{transition:none!important}.memory-feature-spark,.memory-feature.is-visible .memory-feature-copy>*,.memory-feature.is-visible .memory-feature-media{animation:none!important}}

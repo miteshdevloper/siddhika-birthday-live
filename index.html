@@ -11,9 +11,28 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,500,0,1;0,9..144,600,0,1;0,9..144,700,0,1;1,9..144,500,0,1;1,9..144,600,0,1&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="memories.css" />
+    <link rel="stylesheet" href="gallery.css" />
+    <link rel="stylesheet" href="age-gallery.css" />
+    <link rel="stylesheet" href="intro.css" />
+    <script src="assets/gsap.min.js" defer></script>
+    <script src="assets/ScrollTrigger.min.js" defer></script>
     <script src="script.js" defer></script>
+    <script src="gallery-animations.js" defer></script>
   </head>
   <body>
+    <audio id="birthdayMusic" src="assets/Always_Blooming_Beside_You.mp3" preload="none" loop></audio>
+    <div class="music-gate" id="musicGate" role="dialog" aria-modal="true" aria-labelledby="musicGateTitle">
+      <div class="intro-panel intro-panel-left" aria-hidden="true"></div><div class="intro-panel intro-panel-right" aria-hidden="true"></div>
+      <div class="intro-content">
+        <span class="intro-eyebrow">THE SIDDHIKA ISSUE PRESENTS / A BIRTHDAY STORY</span>
+        <div class="intro-marquee" aria-hidden="true"><div class="intro-marquee-track"><span>SIDDHIKA ✳ SIDDHIKA ✳ SIDDHIKA ✳ </span><span>SIDDHIKA ✳ SIDDHIKA ✳ SIDDHIKA ✳ </span></div></div>
+        <h2 class="intro-title" id="musicGateTitle">SIDDHIKA<span>.</span></h2>
+        <p class="intro-subtitle">One name. A thousand reasons to celebrate.</p>
+        <button class="button intro-start" id="beginBirthday" type="button">Start with music <svg aria-hidden="true"><use href="#icon-arrow" /></svg></button>
+        <p class="intro-sound-note" id="introSoundNote" role="status" aria-live="polite">Sound on. The surprise starts when you do.</p>
+      </div>
+    </div>
     <svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
       <symbol id="icon-sparkle" viewBox="0 0 40 40"><path d="M20 1.5c2.1 11.4 6.9 16.2 18.5 18.5C26.9 22.1 22.1 26.9 20 38.5 17.9 26.9 13.1 22.1 1.5 20 13.1 17.9 17.9 13.1 20 1.5Z" fill="currentColor"/></symbol>
       <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -31,6 +50,7 @@
         <a href="#quiz">The quiz</a>
         <a href="#flipbook">14 years</a>
         <a href="#moments">Our moment</a>
+        <a href="#gallery">Photos</a>
         <a href="#play">Fun stuff</a>
         <a href="#letter">A little note</a>
       </nav>
@@ -125,6 +145,22 @@
             <div class="moment-pet moment-pet-cat" aria-hidden="true"><img src="assets/cat-sleep.gif" alt="" /><span>emotional support cat</span></div>
             <div class="moment-pet moment-pet-dog" aria-hidden="true"><img src="assets/dog-jump.gif" alt="" /><span>emotional support dog</span></div>
           </div>
+          <div class="memory-feature reveal">
+            <div class="memory-feature-copy"><span class="memory-feature-label">NEW FROM THE CAMERA ROLL / NO. 002</span><span class="memory-feature-spark" aria-hidden="true">✳</span><h3>One more<br /><em>little memory.</em></h3><p>A few seconds of our story, saved right here for you. Hit play whenever you want to come back to it.</p><span class="memory-feature-footnote">KEEP THE GOOD MOMENTS CLOSE</span></div>
+            <div class="memory-feature-media"><div class="memory-feature-top"><span>THE BONUS REEL</span><span>00:14 / PRESS PLAY</span></div><video id="memoryVideo" controls playsinline preload="metadata" poster="assets/siddhika-memories-poster.jpg" aria-label="Another birthday memory video"><source src="assets/siddhika-memories.mp4" type="video/mp4" />Your browser doesn't support this video.</video></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="photo-gallery-section" id="gallery" aria-labelledby="gallery-title">
+        <div class="section-shell">
+          <div class="section-heading"><span class="eyebrow">03 / THE CAMERA ROLL</span><span class="section-rule"></span><span class="section-aside">FOURTEEN LITTLE CHAPTERS</span></div>
+          <div class="photo-gallery-intro"><div><span class="gallery-kicker">A PHOTO DIARY, MADE FOR HER</span><h2 id="gallery-title">14 ages.<br /><em>One icon.</em></h2></div><p>Pick an age. Open a card. Meet another little piece of everything that makes Siddhika so loved.</p></div>
+          <div class="age-gallery-cover"><img src="assets/photos/photo-01.jpeg" alt="Siddhika dressed up in a yellow outfit" loading="lazy" /><div><span>THE COVER GIRL</span><strong>Every version<br />of you is magic.</strong><small>100% CUTE · 90% FUNNY · 1200% SMART · INFINITELY LOVED</small></div></div>
+          <div class="gallery-roll-heading"><span>YOUR INTERACTIVE PHOTO DIARY</span><strong>Tap a card to open it ♡</strong><span>AGES 01—14</span></div>
+          <div class="photo-gallery age-gallery" id="photoGallery" aria-label="Fourteen interactive birthday age cards"></div>
+          <p class="gallery-context">Photos illustrate the chapters; they aren't dated to the ages shown.</p>
+          <p class="gallery-endnote">THE BEST STORIES ARE THE ONES WE KEEP</p>
         </div>
       </section>
 
@@ -155,6 +191,7 @@
     <dialog class="envelope-dialog" id="envelopeDialog" aria-labelledby="envelopeTitle"><div class="envelope-stage" id="envelopeStage"><button class="dialog-close" id="closeEnvelope" type="button" aria-label="Close envelope"><svg aria-hidden="true"><use href="#icon-close" /></svg></button><span class="eyebrow">PRIVATE MAIL / FOR SIDDHIKA ONLY</span><h2 id="envelopeTitle">You’ve got <em>mail.</em></h2><div class="envelope-scene"><div class="envelope-back"></div><div class="envelope-paper" aria-hidden="true"><span>To my top sis,</span><strong>Some things are just better written down.</strong><i>with all my love ♡</i></div><div class="envelope-flap"></div><div class="envelope-front"></div><button class="wax-seal" id="openEnvelope" type="button" aria-label="Break the heart seal and open the envelope"><span aria-hidden="true">♥</span></button></div><p class="envelope-instruction" id="envelopeInstruction" aria-live="polite">Tap the heart seal to open your letter.</p><button class="button button-dark envelope-read" id="readLetter" type="button" disabled>Read your letter <svg aria-hidden="true"><use href="#icon-arrow" /></svg></button></div></dialog>
     <dialog class="letter-dialog" id="letterDialog" aria-labelledby="letterTitle"><div class="dialog-content"><button class="dialog-close" id="closeLetter" type="button" aria-label="Close letter"><svg aria-hidden="true"><use href="#icon-close" /></svg></button><span class="dialog-eyebrow">A LITTLE NOTE, JUST FOR YOU</span><div class="dialog-heart" aria-hidden="true">♡</div><h2 id="letterTitle">Dear Siddhika,</h2><p>I don’t think you realise how much magic you bring into ordinary days. You’re the person who can turn a random conversation into the best part of my week, and a boring moment into a story we’ll bring up forever.</p><p>Being your sibling is one of my favourite things in the world. I love the laughs, the gossip, the way everyone around you feels a little more seen and a lot more happy.</p><p>So today, I hope you feel even a fraction of the love you give so easily to everyone else. You deserve the biggest, brightest, happiest birthday — and every good thing that comes after it.</p><p class="dialog-ending">Happy birthday, my top sis.<br />I love you so much. ♡</p><span class="dialog-signature">Always, your sibling</span></div></dialog>
     <dialog class="finale-dialog" id="finaleDialog" aria-labelledby="finaleTitle"><div class="finale-dialog-inner"><span class="finale-stars" aria-hidden="true">✳ ✦ ✳</span><span class="eyebrow">YOUR WISH HAS BEEN SENT TO THE UNIVERSE</span><h2 id="finaleTitle">Happy 14th<br /><em>birthday, Siddhika!</em></h2><p>Here’s to your biggest laughs, happiest surprises, and a whole new year of being our favourite person. Love you, top sis. ♡</p><div class="finale-pets" aria-hidden="true"><img src="assets/cat-jump.gif" alt="" /><img src="assets/dog-jump.gif" alt="" /></div><button type="button" class="button button-dark" id="closeFinale">One more wish? <svg aria-hidden="true"><use href="#icon-heart" /></svg></button></div></dialog>
+    <dialog class="gallery-dialog" id="galleryDialog" aria-labelledby="galleryAgeTitle"><div class="gallery-dialog-inner"><button class="gallery-dialog-close" id="closeGallery" type="button" aria-label="Close age card"><svg aria-hidden="true"><use href="#icon-close" /></svg></button><div class="gallery-dialog-picture"><img id="galleryFullImage" src="" alt="" /></div><div class="gallery-dialog-story"><span id="galleryAgeLabel"></span><h2 id="galleryAgeTitle"></h2><p id="galleryAgeMessage"></p></div><div class="gallery-dialog-controls"><button id="galleryPrevious" type="button" aria-label="Previous age card">← Previous</button><span id="galleryCount" aria-live="polite"></span><button id="galleryNext" type="button" aria-label="Next age card">Next →</button></div></div></dialog>
     <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </body>
